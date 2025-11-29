@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebSocket</title>
+    <style>
+      body { font-family: sans-serif; padding: 1rem; }
+      #messages { margin-top: 1rem; border: 1px solid #ddd; padding: 0.5rem; min-height: 100px; }
+      input { padding: 0.4rem; }
+      button { padding: 0.4rem; margin-left: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Chatting in 1, 2, 3....</h1>
+
+    <input type="text" id="message" placeholder="Enter Message" />
+    <button id="sendBtn">Send</button>
+
+    <div id="messages"></div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const socket = io();
+      const sendBtn = document.getElementById("sendBtn");
+      const messageInput = document.getElementById("message");
+      const allMessages = document.getElementById("messages");
+
+      socket.on("message", (message) => {
+        const p = document.createElement("p");
+        p.innerText = message;
+        allMessages.appendChild(p);
+      });
+      //   socket.on("message", (message) => console.log(message));
+
+      sendBtn.addEventListener("click", (e) => {
+        const message = messageInput.value.trim();
+        if (!message) return;
+
+        // emit messages
+        socket.emit("userMsg", message);
+        messageInput.value = "";
+      });
+
+      messageInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendBtn.click();
+      });
+    </script>
+  </body>
+</html>
